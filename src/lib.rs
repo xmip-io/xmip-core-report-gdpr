@@ -18,6 +18,7 @@ use report::regulation::{Regulation, Requirement};
 use report_safeguard::Audited;
 
 /// GDPR.
+#[derive(Clone, Copy, Debug)]
 pub struct Gdpr;
 
 const REQUIREMENTS: &[&dyn Requirement] = &[
@@ -107,7 +108,7 @@ impl Requirement for StorageLimitation {
         "Article 5(1)(e)"
     }
 
-    fn probe(&self, _: &dyn Installation) -> Finding {
+    fn probe<'a>(&'a self, _: &'a dyn Installation) -> Finding<'a> {
         Finding::gap(
             NO_RETENTION_SAID,
             Vec::new(),
@@ -128,7 +129,7 @@ impl Requirement for EncryptionAtRest {
         "Article 32(1)(a)"
     }
 
-    fn probe(&self, installation: &dyn Installation) -> Finding {
+    fn probe<'a>(&'a self, installation: &'a dyn Installation) -> Finding<'a> {
         let kept = Kept::of(installation);
         if !kept.servers.is_empty() {
             return Finding::gap(
